@@ -142,6 +142,7 @@ export class KubeAppManagerApp extends LitElement {
 
     try {
       this.apps = await loadAppsManifest()
+      this.navigateToApp()
     } catch (error) {
       this.apps = []
       this.errorMessage =
@@ -149,6 +150,16 @@ export class KubeAppManagerApp extends LitElement {
     } finally {
       this.isLoading = false
     }
+  }
+
+  private navigateToApp() {
+      const slug = location.pathname.split('/')[1]
+      if (slug.length > 0) {
+        const app = this.apps.find((app) => app.slug === slug) ?? null
+        if (!!app) {
+          this.openApp(app)
+        }
+      }
   }
 
   private onIframeLoaded = () => {
@@ -159,6 +170,7 @@ export class KubeAppManagerApp extends LitElement {
     this.selectedApp = app
     this.iframeLoading = true
     this.mobileDrawerOpen = false
+    window.history.replaceState(null, '', `/${app.slug}`)
   }
 
   private renderBackdrop() {
@@ -289,6 +301,7 @@ export class KubeAppManagerApp extends LitElement {
       this.selectedApp = null
       this.iframeLoading = false
       this.mobileDrawerOpen = false
+      window.history.replaceState(null, '', `/`)
       return
     }
 

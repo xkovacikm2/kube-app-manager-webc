@@ -3,6 +3,7 @@ export interface AppManifestEntry {
   description: string
   url: string
   icon: string
+  slug: string
 }
 
 export const DEV_APPS_MANIFEST_PATH = '/dev-apps.json'
@@ -26,13 +27,14 @@ export function normalizeAppsManifest(payload: unknown): AppManifestEntry[] {
       throw new Error(`App entry ${index + 1} is invalid.`)
     }
 
-    const { description, icon, name, url } = entry
+    const { description, icon, name, url, slug } = entry
 
     if (
       typeof name !== 'string' ||
       typeof description !== 'string' ||
       typeof url !== 'string' ||
-      typeof icon !== 'string'
+      typeof icon !== 'string' ||
+      typeof slug !== 'string'
     ) {
       throw new Error(`App entry ${index + 1} must contain string fields.`)
     }
@@ -42,6 +44,7 @@ export function normalizeAppsManifest(payload: unknown): AppManifestEntry[] {
       description: description.trim(),
       url: url.trim(),
       icon: icon.trim(),
+      slug: slug.trim()
     }
   })
 }
