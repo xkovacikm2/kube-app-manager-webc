@@ -1,0 +1,59 @@
+suite: Ingress routing
+templates:
+  - templates/ingress.yaml
+set:
+  fullnameOverride: launcher
+tests:
+  - it: serves the configured backend over HTTP without TLS or a redirect
+    set:
+      ingress.httpOnly: true
+      ingress.webEntryPoint: plain
+      ingress.host: apps.example.test
+      ingress.path: /launcher
+      service.port: 8080
+    asserts:
+      - hasDocuments:
+          count: 1
+      - isKind:
+          of: IngressRoute
+      - equal:
+          path: spec
+          value:
+            entryPoints: [plain]
+            routes:
+              - kind: Rule
+                match: Host(`apps.example.test`) && PathPrefix(`/launcher`)
+                services:
+                  - name: launcher
+                    port: 8080
+
+  - it: keeps HTTPS and the HTTP redirect by default
+    asserts:
+      - hasDocuments:
+          count: 3
+      - equal:
+          path: spec.redirectScheme.scheme
+          value: https
+        documentSelector:
+          path: metadata.name
+          value: launcher-redirect
+      - equal:
+          path: spec.routes[0].middlewares[0].name
+          value: launcher-redirect
+        documentSelector:
+          path: metadata.name
+          value: launcher-web
+      - equal:
+          path: spec.entryPoints
+          value: [websecure]
+        documentSelector:
+          path: metadata.name
+          value: launcher
+
+  - it: creates no routes when ingress is disabled even if HTTP-only is requested
+    set:
+      ingress.enabled: false
+      ingress.httpOnly: true
+    asserts:
+      - hasDocuments:
+          count: 0

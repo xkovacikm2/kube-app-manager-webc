@@ -30,6 +30,13 @@ Run the automated tests:
 npm test
 ```
 
+Test the Helm ingress rules locally (Helm 3, no cluster required):
+
+```sh
+helm plugin install https://github.com/helm-unittest/helm-unittest.git --version 1.3.0
+helm unittest --strict helm/kube-app-manager-webc
+```
+
 Build the production bundle locally:
 
 ```sh
@@ -39,6 +46,8 @@ npm run build
 ## Production Backend Contract
 
 Production does not use the static development manifest. The frontend fetches `/apps`, and the container's nginx config proxies that request to a real backend endpoint defined by `APPS_BACKEND_URL`.
+
+The endpoint returns an array of apps. Each app must have string fields `name`, `description`, `url`, `icon`, and `slug`. The slug sets the app's path in the launcher (for example, `pastebin` opens at `/pastebin`).
 
 Set `APPS_BACKEND_URL` to the full manifest endpoint exposed by your backend, for example:
 
@@ -70,7 +79,7 @@ The application will then be available at `http://localhost:8080` and nginx will
 
 The workflow in [.github/workflows/ci.yml](/workspaces/kube-app-manager-webc/.github/workflows/ci.yml) does the following:
 
-- Runs `npm ci`, `npm test`, and `npm run build` on pull requests and pushes.
+- Runs the app tests, production build, and Helm ingress tests on pull requests and pushes.
 - Builds the Docker image on pull requests and pushes.
 - Pushes Docker image tags for `hocikto19/kube-app-manager-webc` on pushes to `main`.
 
@@ -85,6 +94,7 @@ The Helm chart lives in [helm/kube-app-manager-webc](/workspaces/kube-app-manage
 The main values you will set are:
 
 - `ingress.host`: the public host where Traefik should route the app.
+- `ingress.httpOnly`: set to `true` to serve the app on the HTTP entry point without TLS or an HTTPS redirect. The default is `false`.
 - `appsBackendUrl`: the real backend `/apps` endpoint. If you leave this empty, the chart derives `https://<ingress.host>/apps` automatically so the backend stays aligned with the host.
 
 Example install:

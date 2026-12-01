@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import {
+  type AppManifestEntry,
   DEV_APPS_MANIFEST_PATH,
   PRODUCTION_APPS_MANIFEST_PATH,
   loadAppsManifest,
@@ -7,27 +8,39 @@ import {
   resolveAppsManifestPath,
 } from '../src/apps-manifest.js'
 
-const manifestFixture = [
+const manifestFixture: AppManifestEntry[] = [
   {
     description: 'Counting + and - if we should have another',
     icon: 'https://baby-counter.kovko.top/icon.png',
     name: 'Baby counter',
+    slug: 'baby-counter',
     url: 'https://baby-counter.kovko.top/',
   },
 ]
 
 describe('normalizeAppsManifest', () => {
-  it('returns typed manifest entries', () => {
-    expect(normalizeAppsManifest(manifestFixture)).toEqual(manifestFixture)
+  it('trims the slug used for routing', () => {
+    const entry = { ...manifestFixture[0], slug: '  baby-counter\t' }
+    expect(normalizeAppsManifest([entry])).toEqual(manifestFixture)
   })
 
   it('throws when payload is not an array', () => {
     expect(() => normalizeAppsManifest({})).toThrow('App manifest must be an array.')
   })
 
+  it('reports the index of a malformed manifest entry', () => {
+    expect(() => normalizeAppsManifest([...manifestFixture, null])).toThrow('App entry 2 is invalid.')
+  })
+
+  it.each([{}, { slug: 42 }])('rejects invalid slug fields: %j', (fields) => {
+    const { name, description, icon, url } = manifestFixture[0]
+    const entry = { name, description, icon, url, ...fields }
+    expect(() => normalizeAppsManifest([entry])).toThrow('App entry 1 must contain string fields.')
+  })
+
   it('throws when an entry has missing string fields', () => {
     expect(() =>
-      normalizeAppsManifest([{ description: 'x', icon: 'y', name: 'z', url: 1 }]),
+      normalizeAppsManifest([{ ...manifestFixture[0], url: 1 }]),
     ).toThrow('App entry 1 must contain string fields.')
   })
 })
