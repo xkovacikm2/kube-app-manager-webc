@@ -87,6 +87,7 @@ export class KubeAppManagerApp extends LitElement {
               icon: '',
               isHome: true,
               name: 'Home',
+              slug: '',
               url: '',
             })}
             ${this.apps.map((app) => this.renderNavItem(app))}
