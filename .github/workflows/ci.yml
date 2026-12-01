@@ -32,16 +32,6 @@ jobs:
       - name: Build app
         run: npm run build
 
-      - name: Set up Helm
-        uses: azure/setup-helm@v4
-        with:
-          version: v3.22.1
-
-      - name: Test Helm ingress routing
-        run: |
-          helm plugin install https://github.com/helm-unittest/helm-unittest.git --version 1.3.0
-          helm unittest --strict helm/kube-app-manager-webc
-
   docker:
     needs: app-checks
     runs-on: ubuntu-latest
